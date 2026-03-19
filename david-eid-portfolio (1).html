@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>David Eid — Software & AI Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8CC7A;
+    --gold-dim: #8A6B2A;
+    --black: #0A0A0A;
+    --black2: #111111;
+    --black3: #1A1A1A;
+    --black4: #222222;
+    --white: #F5F0E8;
+    --white-dim: #B8AE9C;
+    --white-faint: #2A2620;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--white-dim);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .hero-glow {
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+  }
+  .hero-tag {
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: var(--gold);
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(60px, 9vw, 120px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  h1 span {
+    color: var(--gold);
+    display: block;
+  }
+  .hero-subtitle {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--white-dim);
+    margin-top: 32px;
+    max-width: 540px;
+    line-height: 1.8;
+    letter-spacing: 0.01em;
+  }
+  .hero-cta {
+    margin-top: 48px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-gold {
+    padding: 14px 36px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-outline {
+    padding: 13px 36px;
+    background: transparent;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(245,240,232,0.2);
+    cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-stats {
+    position: absolute;
+    right: 60px;
+    bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .stat-item {
+    text-align: right;
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-top: 4px;
+  }
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+  }
+  .scroll-line {
+    width: 60px; height: 1px;
+    background: var(--gold-dim);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%; height: 100%;
+    background: var(--gold);
+    animation: scanline 2s ease-in-out infinite;
+  }
+  @keyframes scanline { to { left: 100%; } }
+
+  /* SECTIONS */
+  section { padding: 100px 60px; }
+  .section-tag {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 30px; height: 1px;
+    background: var(--gold);
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 48px;
+    letter-spacing: -0.01em;
+  }
+  h2 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  /* ABOUT */
+  #about { background: var(--black2); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .about-text {
+    font-size: 17px;
+    line-height: 1.9;
+    color: var(--white-dim);
+    letter-spacing: 0.01em;
+  }
+  .about-text p + p { margin-top: 24px; }
+  .about-text strong { color: var(--white); font-weight: 400; }
+  .about-right { display: flex; flex-direction: column; gap: 32px; }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .info-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+  }
+  .info-value {
+    font-size: 14px;
+    color: var(--white);
+    text-align: right;
+  }
+
+  /* SKILLS */
+  #skills { background: var(--black); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+  }
+  .skill-card {
+    background: var(--black3);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease;
+  }
+  .skill-card:hover { background: var(--black4); }
+  .skill-card:hover::before { height: 100%; }
+  .skill-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .skill-category {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .skill-tag {
+    padding: 5px 14px;
+    border: 1px solid rgba(201,168,76,0.2);
+    font-size: 12px;
+    color: var(--white-dim);
+    letter-spacing: 0.05em;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .skill-card:hover .skill-tag {
+    border-color: rgba(201,168,76,0.4);
+    color: var(--white);
+  }
+
+  /* EXPERIENCE */
+  #experience { background: var(--black2); }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    max-width: 900px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 12px; bottom: 12px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), rgba(201,168,76,0.1));
+  }
+  .timeline-item {
+    padding: 0 0 56px 48px;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -5px; top: 8px;
+    width: 11px; height: 11px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--black2), 0 0 0 5px rgba(201,168,76,0.3);
+  }
+  .timeline-date {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .timeline-role {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .timeline-company {
+    font-size: 14px;
+    color: var(--white-dim);
+    margin-bottom: 16px;
+  }
+  .timeline-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(184,174,156,0.8);
+  }
+
+  /* CERTIFICATIONS */
+  #certifications { background: var(--black); }
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+  }
+  .cert-card {
+    background: var(--black3);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: background 0.3s;
+  }
+  .cert-card:hover { background: var(--black4); }
+  .cert-issuer {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cert-issuer::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 1px;
+    background: var(--gold);
+  }
+  .cert-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .cert-date {
+    font-size: 12px;
+    color: rgba(184,174,156,0.5);
+    letter-spacing: 0.1em;
+  }
+  .cert-corner {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 60px; height: 60px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    border-left: 1px solid rgba(201,168,76,0.15);
+  }
+
+  /* EDUCATION */
+  #education { background: var(--black2); }
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .edu-card {
+    padding: 48px 40px;
+    background: var(--black3);
+    border-left: 3px solid var(--gold);
+    position: relative;
+  }
+  .edu-period {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .edu-institution {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .edu-degree {
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.6;
+  }
+
+  /* CONTACT */
+  #contact {
+    background: var(--black);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute;
+    bottom: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .contact-content { position: relative; z-index: 2; }
+  .contact-email {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 300;
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    display: block;
+    margin: 32px 0 48px;
+    transition: color 0.3s;
+  }
+  .contact-email:hover { color: var(--gold); }
+  .contact-links {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    margin-top: 48px;
+  }
+  .contact-link {
+    color: var(--white-dim);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s;
+  }
+  .contact-link:hover { color: var(--gold); }
+  .contact-link::after {
+    content: '→';
+    transition: transform 0.3s;
+  }
+  .contact-link:hover::after { transform: translateX(4px); }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    padding: 32px 60px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(184,174,156,0.4);
+    letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* CURSOR ACCENT */
+  .gold-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 32px 0;
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section, #hero { padding: 80px 24px; }
+    .about-grid, .edu-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-stats { position: static; margin-top: 60px; flex-direction: row; gap: 40px; }
+    .scroll-indicator { display: none; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">D.E.</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#certifications">Certifications</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content reveal">
+    <div class="hero-tag">Computer Engineer · Lebanon</div>
+    <h1>David<span>Eid.</span></h1>
+    <div class="gold-divider"></div>
+    <p class="hero-subtitle">
+      Software & AI Engineer in Progress — designing intelligent, scalable systems and AI-driven solutions that solve real-world problems.
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn-gold">Get In Touch</a>
+      <a href="#skills" class="btn-outline">View My Work</a>
+    </div>
+  </div>
+
+  <div class="hero-stats reveal">
+    <div class="stat-item">
+      <div class="stat-num">4th</div>
+      <div class="stat-label">Year Student</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">8+</div>
+      <div class="stat-label">Certifications</div>
+    </div>
+
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-tag">Who I Am</div>
+  <h2>Driven by <em>curiosity,</em><br>built on precision.</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I am a <strong>4th-year Computer Engineering student</strong> at Holy Spirit University of Kaslik (USEK), specializing in Software Engineering and Artificial Intelligence. I am passionate about designing and developing intelligent, scalable systems that solve real-world problems.</p>
+      <p>With a strong foundation in <strong>programming, algorithms, and system design</strong>, I continuously expand my expertise by building practical projects and exploring advanced concepts in AI and modern software technologies.</p>
+      <p>I am highly motivated to grow as a Software and AI Engineer, collaborate with <strong>forward-thinking teams</strong>, and contribute to impactful, high-performance technology solutions.</p>
+    </div>
+    <div class="about-right reveal">
+      <div class="info-row">
+        <span class="info-label">Location</span>
+        <span class="info-value">Jounieh, Lebanon</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">University</span>
+        <span class="info-value">USEK — Holy Spirit University</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Major</span>
+        <span class="info-value">Computer Engineering</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Specialization</span>
+        <span class="info-value">Software & AI Engineering</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Status</span>
+        <span class="info-value" style="color: var(--gold);">Open to Opportunities</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Phone</span>
+        <span class="info-value">+961 76 033 933</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-tag">Expertise</div>
+  <h2>Skills &<em> Technologies</em></h2>
+
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <span class="skill-icon">⚡</span>
+      <div class="skill-category">Programming</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">C++</span>
+        <span class="skill-tag">Java</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">SQL</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">🤖</span>
+      <div class="skill-category">AI & Machine Learning</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Machine Learning</span>
+        <span class="skill-tag">Deep Learning</span>
+        <span class="skill-tag">Azure AI</span>
+        <span class="skill-tag">Neural Networks</span>
+        <span class="skill-tag">NLP</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">🖥️</span>
+      <div class="skill-category">Software Engineering</div>
+      <div class="skill-tags">
+        <span class="skill-tag">System Design</span>
+        <span class="skill-tag">Algorithms</span>
+        <span class="skill-tag">Data Structures</span>
+        <span class="skill-tag">OOP</span>
+        <span class="skill-tag">REST APIs</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">🔒</span>
+      <div class="skill-category">Security & Cloud</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Cybersecurity</span>
+        <span class="skill-tag">Microsoft Azure</span>
+        <span class="skill-tag">Cloud Computing</span>
+        <span class="skill-tag">Network Security</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">🗣️</span>
+      <div class="skill-category">Languages & Communication</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Arabic (Native)</span>
+        <span class="skill-tag">English (Fluent)</span>
+        <span class="skill-tag">French</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">🏗️</span>
+      <div class="skill-category">Engineering</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Computer Engineering</span>
+        <span class="skill-tag">Speech Processing</span>
+        <span class="skill-tag">Embedded Systems</span>
+        <span class="skill-tag">Linux</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-tag">My Journey</div>
+  <h2>Experience &<em> Background</em></h2>
+
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-date">January 2020 — Present · 6+ Years</div>
+      <div class="timeline-role">Real Estate Manager</div>
+      <div class="timeline-company">eid.real.estate · Part-time · Kaslik, Lebanon</div>
+      <div class="timeline-desc">
+        Managing investment properties, real estate deals, and client relations. Developed strong skills in negotiation, strategic decision-making, and business management — competencies that directly transfer to delivering impactful technology solutions.
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-date">2022 — Present</div>
+      <div class="timeline-role">Computer Engineering Student</div>
+      <div class="timeline-company">Holy Spirit University of Kaslik (USEK) · Jounieh, Lebanon</div>
+      <div class="timeline-desc">
+        Pursuing a degree in Computer Engineering with a specialization in Software Engineering and Artificial Intelligence. Building expertise across algorithms, system design, AI, and modern software development through academic coursework and practical projects.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-tag">Credentials</div>
+  <h2>Licenses &<em> Certifications</em></h2>
+
+  <div class="certs-grid">
+    <div class="cert-card reveal">
+      <div class="cert-issuer">Google</div>
+      <div class="cert-name">Foundations of Cybersecurity</div>
+      <div class="cert-date">Issued March 2026 · ID: H3YUIN1GG4JV</div>
+      <div class="cert-corner"></div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-issuer">Microsoft</div>
+      <div class="cert-name">Artificial Intelligence on Microsoft Azure</div>
+      <div class="cert-date">Issued March 2026 · ID: CRL37T1XBBB9</div>
+      <div class="cert-corner"></div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-issuer">Coursera · Microsoft</div>
+      <div class="cert-name">AI & Machine Learning Algorithms and Techniques</div>
+      <div class="cert-date">Completed 2026</div>
+      <div class="cert-corner"></div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-issuer">Various Issuers</div>
+      <div class="cert-name">5+ Additional Certifications</div>
+      <div class="cert-date">Spanning AI, Engineering & Security</div>
+      <div class="cert-corner"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-tag">Academic Background</div>
+  <h2>Education</h2>
+
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-period">2022 – 2027</div>
+      <div class="edu-institution">Holy Spirit University of Kaslik — USEK</div>
+      <div class="edu-degree">Bachelor of Engineering in Computer Engineering<br>Specialization: Software Engineering & Artificial Intelligence</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-period">March 2011 – June 2022</div>
+      <div class="edu-institution">College of Our Lady Sahel-Alma</div>
+      <div class="edu-degree">General Secondary Certificate (GS)<br>Maronite Sisters of the Holy Family</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-content">
+    <div class="section-tag" style="justify-content: center;">Let's Connect</div>
+    <h2 style="margin-bottom: 0;">Ready to build<br><em>something great?</em></h2>
+
+    <a href="mailto:davideid2004@icloud.com" class="contact-email">
+      davideid2004@icloud.com
+    </a>
+
+    <div>
+      <a href="tel:+96176033933" class="btn-gold" style="display: inline-block; margin-bottom: 12px;">+961 76 033 933</a>
+    </div>
+
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/david-eid-3b703a3a3" class="contact-link" target="_blank">LinkedIn</a>
+      <a href="mailto:davideid2004@icloud.com" class="contact-link">Email</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 David Eid. All rights reserved.</span>
+  <span>Computer Engineer · Jounieh, Lebanon</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Parallax glow
+  document.addEventListener('mousemove', e => {
+    const glow = document.querySelector('.hero-glow');
+    if (!glow) return;
+    const x = (e.clientX / window.innerWidth) * 100;
+    const y = (e.clientY / window.innerHeight) * 100;
+    glow.style.transform = `translate(${(x - 50) * 0.3}px, ${(y - 50) * 0.3}px)`;
+  });
+</script>
+</body>
+</html>
